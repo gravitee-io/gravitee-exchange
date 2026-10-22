@@ -40,6 +40,7 @@ import io.vertx.core.Vertx;
 import io.vertx.junit5.Checkpoint;
 import io.vertx.junit5.VertxExtension;
 import io.vertx.junit5.VertxTestContext;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -119,7 +120,7 @@ class PrimaryChannelManagerTest {
             .test()
             .awaitDone(10, TimeUnit.SECONDS)
             .assertComplete();
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
         assertThat(primaryChannelCache.containsKey("targetId")).isTrue();
         assertThat(primaryChannelCache.get("targetId")).isEqualTo("channelId");
         assertThat(primaryChannelCandidateCache.containsKey("targetId")).isTrue();
@@ -145,7 +146,7 @@ class PrimaryChannelManagerTest {
             .awaitDone(10, TimeUnit.SECONDS)
             .assertComplete();
 
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
         // shouldn't contain any channel for the target
         assertThat(primaryChannelCache.containsKey("targetId")).isFalse();
         // shouldn't have any primary channel for the target
@@ -217,7 +218,7 @@ class PrimaryChannelManagerTest {
             }
         });
         clusterManager.removeMember(member);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
         verify(mockChannelManager, times(1)).publishChannelEvent("channelId", "targetId", true, false);
         verify(mockChannelManager, times(1)).publishChannelEvent("channelId2", "targetId", false, true);
     }
@@ -249,7 +250,7 @@ class PrimaryChannelManagerTest {
                 );
         });
         clusterManager.removeMember(member);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
         verify(mockChannelManager, times(0)).publishChannelEvent("channelId", "targetId", true, false);
     }
 

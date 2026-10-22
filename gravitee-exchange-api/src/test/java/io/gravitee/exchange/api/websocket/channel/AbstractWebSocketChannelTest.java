@@ -239,7 +239,6 @@ class AbstractWebSocketChannelTest extends AbstractWebSocketTest {
                 assertThat(reply.getCommandId()).isEqualTo(command.getId());
                 return true;
             });
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @ParameterizedTest
@@ -262,7 +261,6 @@ class AbstractWebSocketChannelTest extends AbstractWebSocketTest {
             .awaitDone(10, TimeUnit.SECONDS)
             .assertComplete();
         webSocketAtomicReference.get().writePing(Buffer.buffer());
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @ParameterizedTest
@@ -300,8 +298,6 @@ class AbstractWebSocketChannelTest extends AbstractWebSocketTest {
                         .build()
                 )
             );
-
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @ParameterizedTest
@@ -345,7 +341,6 @@ class AbstractWebSocketChannelTest extends AbstractWebSocketTest {
                         .build()
                 )
             );
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @ParameterizedTest
@@ -386,7 +381,6 @@ class AbstractWebSocketChannelTest extends AbstractWebSocketTest {
         } else {
             webSocketAtomicReference.get().writeBinaryMessage(Buffer.buffer("t:COMMAND;;et:WRONG;;e:{\"type\":\"WRONG\",\"payload\":{}}"));
         }
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @ParameterizedTest
@@ -431,7 +425,6 @@ class AbstractWebSocketChannelTest extends AbstractWebSocketTest {
             .test()
             .awaitDone(10, TimeUnit.SECONDS)
             .assertComplete();
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     private static class SimpleWebSocketChannel extends AbstractWebSocketChannel {

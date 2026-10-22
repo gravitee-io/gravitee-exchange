@@ -34,7 +34,6 @@ import io.vertx.junit5.VertxExtension;
 import io.vertx.junit5.VertxTestContext;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -127,8 +126,6 @@ class EmbeddedChannelTest {
             .test()
             .assertValue(reply -> reply.getCommandId().equals(command.getId()))
             .assertComplete();
-
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
@@ -194,8 +191,6 @@ class EmbeddedChannelTest {
             .test()
             .assertValue(reply -> reply.getCommandId().equals(command.getId()))
             .assertComplete();
-
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
