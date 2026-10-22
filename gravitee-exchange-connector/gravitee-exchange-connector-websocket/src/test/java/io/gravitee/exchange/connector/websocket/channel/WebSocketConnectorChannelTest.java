@@ -40,6 +40,7 @@ import io.vertx.junit5.VertxExtension;
 import io.vertx.junit5.VertxTestContext;
 import io.vertx.rxjava3.core.http.ServerWebSocket;
 import io.vertx.rxjava3.core.http.WebSocketClient;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -226,7 +227,6 @@ class WebSocketConnectorChannelTest extends AbstractWebSocketConnectorTest {
             .test()
             .awaitDone(10, TimeUnit.SECONDS)
             .assertComplete();
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @ParameterizedTest
@@ -267,8 +267,6 @@ class WebSocketConnectorChannelTest extends AbstractWebSocketConnectorTest {
                         .build()
                 )
             );
-
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @ParameterizedTest
@@ -371,7 +369,7 @@ class WebSocketConnectorChannelTest extends AbstractWebSocketConnectorTest {
                 )
             );
 
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
         assertThat(webSocketConnectorChannelRef.get().hasPendingCommands()).isFalse();
     }
 }

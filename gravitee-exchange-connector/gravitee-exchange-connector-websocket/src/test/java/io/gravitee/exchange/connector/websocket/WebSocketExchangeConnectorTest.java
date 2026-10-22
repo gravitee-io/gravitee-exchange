@@ -27,6 +27,7 @@ import io.gravitee.exchange.connector.websocket.client.WebSocketClientConfigurat
 import io.gravitee.exchange.connector.websocket.client.WebSocketConnectorClientFactory;
 import io.gravitee.exchange.connector.websocket.exception.WebSocketConnectorException;
 import io.vertx.core.http.WebSocketClient;
+import io.vertx.core.internal.CloseableResource;
 import io.vertx.core.internal.VertxInternal;
 import io.vertx.junit5.Checkpoint;
 import io.vertx.junit5.VertxTestContext;
@@ -120,8 +121,6 @@ class WebSocketExchangeConnectorTest extends AbstractWebSocketConnectorTest {
         };
         // Initialize first
         websocketExchangeConnector.initialize().test().awaitDone(10, TimeUnit.SECONDS).assertError(WebSocketConnectorException.class);
-
-        assertThat(testContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
@@ -138,7 +137,6 @@ class WebSocketExchangeConnectorTest extends AbstractWebSocketConnectorTest {
 
         // Close websocket to execute reconnect
         ws.get().close((short) 1001);
-        assertThat(testContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
@@ -184,12 +182,20 @@ class WebSocketExchangeConnectorTest extends AbstractWebSocketConnectorTest {
      * Vert.x keeps every client it creates in the private {@code children} map of its owner's close future, and only
      * releases them when that owner closes. Counting them is the only way to observe from a test that a client is
      * retained for the whole life of the node rather than released after the call that created it.
+     * Since Vert.x 5.2, each client is registered behind a {@link CloseableResource} hook.
      */
     private long registeredWebSocketClients() throws Exception {
         Object closeFuture = ((VertxInternal) vertx.getDelegate()).closeFuture();
         Field childrenField = closeFuture.getClass().getDeclaredField("children");
         childrenField.setAccessible(true);
         Map<?, ?> children = (Map<?, ?>) childrenField.get(closeFuture);
-        return children == null ? 0 : children.keySet().stream().filter(WebSocketClient.class::isInstance).count();
+        return children == null
+            ? 0
+            : children
+                .keySet()
+                .stream()
+                .map(child -> child instanceof CloseableResource<?> resource ? resource.get() : child)
+                .filter(WebSocketClient.class::isInstance)
+                .count();
     }
 }

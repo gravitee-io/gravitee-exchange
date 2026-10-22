@@ -94,8 +94,6 @@ class ControllerClusterManagerTest {
             .andThen(Completable.fromRunnable(() -> clusterManager.addMember(new StandaloneMember())))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
@@ -114,7 +112,6 @@ class ControllerClusterManagerTest {
             .andThen(Completable.fromRunnable(() -> clusterManager.addMember(new StandaloneMember())))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
@@ -134,7 +131,6 @@ class ControllerClusterManagerTest {
             .andThen(Completable.fromRunnable(() -> clusterManager.addMember(new StandaloneMember())))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
@@ -153,7 +149,6 @@ class ControllerClusterManagerTest {
             .andThen(Completable.fromRunnable(() -> clusterManager.addMember(new StandaloneMember())))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
@@ -176,7 +171,6 @@ class ControllerClusterManagerTest {
             .andThen(Completable.fromRunnable(() -> clusterManager.addMember(new StandaloneMember())))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     private static MemberListener memberListener(final Checkpoint checkpoint) {
