@@ -34,9 +34,9 @@
     <packaging>pom</packaging>
 
     <properties>
-        <gravitee-bom.version>9.0.12</gravitee-bom.version>
+        <gravitee-bom.version>10.0.0-APIM-15551-SNAPSHOT</gravitee-bom.version>
         <gravitee-common.version>5.3.0</gravitee-common.version>
-        <gravitee-node.version>9.0.0</gravitee-node.version>
+        <gravitee-node.version>10.0.0-APIM-15551-SNAPSHOT</gravitee-node.version>
 
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <jakarta.annotation-api.version>3.0.0</jakarta.annotation-api.version>
