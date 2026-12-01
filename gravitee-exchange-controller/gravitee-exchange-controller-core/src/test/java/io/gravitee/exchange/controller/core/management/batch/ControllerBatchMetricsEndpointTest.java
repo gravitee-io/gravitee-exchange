@@ -27,7 +27,6 @@ import io.gravitee.exchange.controller.core.management.AbstractMetricEndpointTes
 import io.gravitee.exchange.controller.core.management.error.ManagementError;
 import io.reactivex.rxjava3.core.Maybe;
 import io.vertx.core.Vertx;
-import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.Json;
@@ -59,7 +58,6 @@ class ControllerBatchMetricsEndpointTest extends AbstractMetricEndpointTest {
     void should_return_500_on_error(Vertx vertx, VertxTestContext context) {
         when(exchangeController.batchMetric(any())).thenReturn(Maybe.error(new RuntimeException()));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs/error")
             .flatMap(HttpClientRequest::send)
@@ -81,7 +79,6 @@ class ControllerBatchMetricsEndpointTest extends AbstractMetricEndpointTest {
     void should_return_404_when_id_not_found(Vertx vertx, VertxTestContext context) {
         when(exchangeController.batchMetric("unknown")).thenReturn(Maybe.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs/unknown")
             .flatMap(HttpClientRequest::send)
@@ -113,7 +110,6 @@ class ControllerBatchMetricsEndpointTest extends AbstractMetricEndpointTest {
             .build();
         when(exchangeController.batchMetric(batch.id())).thenReturn(Maybe.just(batch));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs/%s".formatted(batch.id()))
             .flatMap(HttpClientRequest::send)

@@ -28,7 +28,6 @@ import io.gravitee.exchange.api.controller.metrics.TargetChannelsMetric;
 import io.gravitee.exchange.controller.core.management.error.ManagementError;
 import io.reactivex.rxjava3.core.Flowable;
 import io.vertx.core.Vertx;
-import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.Json;
@@ -63,7 +62,6 @@ class ControllerTargetsMetricsEndpointTest extends AbstractMetricEndpointTest {
         when(exchangeController.channelsMetricsByTarget()).thenReturn(Flowable.error(new RuntimeException()));
         when(exchangeController.batchsMetricsByTarget()).thenReturn(Flowable.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets")
             .flatMap(HttpClientRequest::send)
@@ -88,7 +86,6 @@ class ControllerTargetsMetricsEndpointTest extends AbstractMetricEndpointTest {
         when(exchangeController.channelsMetricsByTarget()).thenReturn(Flowable.just(targetChannelsMetric));
         when(exchangeController.batchsMetricsByTarget()).thenReturn(Flowable.error(new RuntimeException()));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets")
             .flatMap(HttpClientRequest::send)
@@ -111,7 +108,6 @@ class ControllerTargetsMetricsEndpointTest extends AbstractMetricEndpointTest {
         when(exchangeController.channelsMetricsByTarget()).thenReturn(Flowable.empty());
         when(exchangeController.batchsMetricsByTarget()).thenReturn(Flowable.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets")
             .flatMap(HttpClientRequest::send)
@@ -143,7 +139,6 @@ class ControllerTargetsMetricsEndpointTest extends AbstractMetricEndpointTest {
             Flowable.just(TargetBatchsMetric.builder().id("orphan").batchs(List.of(orphanBatch)).build())
         );
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets")
             .flatMap(HttpClientRequest::send)
@@ -191,7 +186,6 @@ class ControllerTargetsMetricsEndpointTest extends AbstractMetricEndpointTest {
             )
         );
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets")
             .flatMap(HttpClientRequest::send)
@@ -226,7 +220,6 @@ class ControllerTargetsMetricsEndpointTest extends AbstractMetricEndpointTest {
 
         when(exchangeController.batchsMetricsByTarget()).thenReturn(Flowable.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets")
             .flatMap(HttpClientRequest::send)

@@ -30,7 +30,6 @@ import io.gravitee.exchange.controller.core.management.channel.ControllerChannel
 import io.gravitee.exchange.controller.core.management.error.ManagementError;
 import io.reactivex.rxjava3.core.Maybe;
 import io.vertx.core.Vertx;
-import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.Json;
@@ -62,7 +61,6 @@ class ControllerChannelMetricsEndpointTest extends AbstractMetricEndpointTest {
     void should_return_500_on_error(Vertx vertx, VertxTestContext context) {
         when(exchangeController.channelMetric(any())).thenReturn(Maybe.error(new RuntimeException()));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/channels/error")
             .flatMap(HttpClientRequest::send)
@@ -84,7 +82,6 @@ class ControllerChannelMetricsEndpointTest extends AbstractMetricEndpointTest {
     void should_return_404_when_id_not_found(Vertx vertx, VertxTestContext context) {
         when(exchangeController.channelMetric("unknown")).thenReturn(Maybe.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/channels/unknown")
             .flatMap(HttpClientRequest::send)
@@ -108,7 +105,6 @@ class ControllerChannelMetricsEndpointTest extends AbstractMetricEndpointTest {
 
         when(exchangeController.channelMetric(channelMetric.id())).thenReturn(Maybe.just(channelMetric));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/channels/%s".formatted(channelMetric.id()))
             .flatMap(HttpClientRequest::send)
