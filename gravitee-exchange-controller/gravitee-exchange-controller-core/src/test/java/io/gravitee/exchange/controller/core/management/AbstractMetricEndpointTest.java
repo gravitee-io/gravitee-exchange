@@ -16,6 +16,7 @@
 package io.gravitee.exchange.controller.core.management;
 
 import io.vertx.core.Vertx;
+import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpServer;
 import io.vertx.core.http.HttpServerOptions;
 import io.vertx.ext.web.Route;
@@ -25,6 +26,7 @@ import io.vertx.junit5.VertxTestContext;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,8 +60,20 @@ public abstract class AbstractMetricEndpointTest {
         httpServer.close().andThen(context.succeedingThenComplete());
     }
 
+    /**
+     * Kept in a field: a client only referenced by a local variable can be garbage collected, and Vert.x then closes
+     * its pool while the request is still in flight ("Pool closed").
+     */
+    protected HttpClient httpClient;
+
+    @BeforeEach
+    public void createHttpClient(Vertx vertx) {
+        httpClient = vertx.createHttpClient();
+    }
+
     @AfterEach
-    public void afterEach() {
+    public void afterEach(VertxTestContext context) {
         mainRouter.getRoutes().forEach(Route::remove);
+        httpClient.close().andThen(context.succeedingThenComplete());
     }
 }
