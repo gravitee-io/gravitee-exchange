@@ -27,7 +27,6 @@ import io.gravitee.exchange.api.controller.metrics.ChannelMetric;
 import io.gravitee.exchange.controller.core.management.error.ManagementError;
 import io.reactivex.rxjava3.core.Flowable;
 import io.vertx.core.Vertx;
-import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.Json;
@@ -60,7 +59,6 @@ class ControllerTargetIdMetricEndpointTest extends AbstractMetricEndpointTest {
     void should_return_500_on_error(Vertx vertx, VertxTestContext context) {
         when(exchangeController.channelsMetricsForTarget(any())).thenReturn(Flowable.error(new RuntimeException()));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/error")
             .flatMap(HttpClientRequest::send)
@@ -83,7 +81,6 @@ class ControllerTargetIdMetricEndpointTest extends AbstractMetricEndpointTest {
         when(exchangeController.channelsMetricsForTarget("unknown")).thenReturn(Flowable.empty());
         when(exchangeController.batchsMetricsForTarget("unknown")).thenReturn(Flowable.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/unknown")
             .flatMap(HttpClientRequest::send)
@@ -115,7 +112,6 @@ class ControllerTargetIdMetricEndpointTest extends AbstractMetricEndpointTest {
             .lastRetryAt(Instant.now())
             .build();
         when(exchangeController.batchsMetricsForTarget("target")).thenReturn(Flowable.just(batchMetric));
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/%s".formatted("target"))
             .flatMap(HttpClientRequest::send)
@@ -138,7 +134,6 @@ class ControllerTargetIdMetricEndpointTest extends AbstractMetricEndpointTest {
         ChannelMetric channelMetric = ChannelMetric.builder().id("id").active(true).primary(true).build();
         when(exchangeController.channelsMetricsForTarget("target")).thenReturn(Flowable.just(channelMetric));
         when(exchangeController.batchsMetricsForTarget(any())).thenReturn(Flowable.empty());
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/%s".formatted("target"))
             .flatMap(HttpClientRequest::send)

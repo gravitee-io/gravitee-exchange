@@ -27,7 +27,6 @@ import io.gravitee.exchange.controller.core.management.AbstractMetricEndpointTes
 import io.gravitee.exchange.controller.core.management.error.ManagementError;
 import io.reactivex.rxjava3.core.Flowable;
 import io.vertx.core.Vertx;
-import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.Json;
@@ -61,7 +60,6 @@ class ControllerBatchsMetricsEndpointTest extends AbstractMetricEndpointTest {
     void should_return_500_on_error(Vertx vertx, VertxTestContext context) {
         when(exchangeController.batchsMetricsByTarget()).thenReturn(Flowable.error(new RuntimeException()));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs")
             .flatMap(HttpClientRequest::send)
@@ -83,7 +81,6 @@ class ControllerBatchsMetricsEndpointTest extends AbstractMetricEndpointTest {
     void should_return_empty_array_when_no_batchs_found(Vertx vertx, VertxTestContext context) {
         when(exchangeController.batchsMetricsByTarget()).thenReturn(Flowable.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs")
             .flatMap(HttpClientRequest::send)
@@ -128,7 +125,6 @@ class ControllerBatchsMetricsEndpointTest extends AbstractMetricEndpointTest {
             )
         );
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs")
             .flatMap(HttpClientRequest::send)
@@ -190,7 +186,6 @@ class ControllerBatchsMetricsEndpointTest extends AbstractMetricEndpointTest {
             )
         );
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs?status=PENDING")
             .flatMap(HttpClientRequest::send)
@@ -244,7 +239,6 @@ class ControllerBatchsMetricsEndpointTest extends AbstractMetricEndpointTest {
             )
         );
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/batchs?targetId=targetId-pending")
             .flatMap(HttpClientRequest::send)

@@ -27,7 +27,6 @@ import io.gravitee.exchange.controller.core.management.AbstractMetricEndpointTes
 import io.gravitee.exchange.controller.core.management.error.ManagementError;
 import io.reactivex.rxjava3.core.Flowable;
 import io.vertx.core.Vertx;
-import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.Json;
@@ -60,7 +59,6 @@ class ControllerTargetBatchMetricsEndpointTest extends AbstractMetricEndpointTes
     void should_return_500_on_error(Vertx vertx, VertxTestContext context) {
         when(exchangeController.batchsMetricsForTarget(any())).thenReturn(Flowable.error(new RuntimeException()));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/error/batchs")
             .flatMap(HttpClientRequest::send)
@@ -82,7 +80,6 @@ class ControllerTargetBatchMetricsEndpointTest extends AbstractMetricEndpointTes
     void should_return_empty_array_when_no_batchs_found(Vertx vertx, VertxTestContext context) {
         when(exchangeController.batchsMetricsForTarget("unknown")).thenReturn(Flowable.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/unknown/batchs")
             .flatMap(HttpClientRequest::send)
@@ -113,7 +110,6 @@ class ControllerTargetBatchMetricsEndpointTest extends AbstractMetricEndpointTes
             .build();
         when(exchangeController.batchsMetricsForTarget(batch.targetId())).thenReturn(Flowable.just(batch));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/%s/batchs".formatted(batch.targetId()))
             .flatMap(HttpClientRequest::send)
