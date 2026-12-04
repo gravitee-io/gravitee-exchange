@@ -27,7 +27,6 @@ import io.gravitee.exchange.controller.core.management.channel.ControllerTargetI
 import io.gravitee.exchange.controller.core.management.error.ManagementError;
 import io.reactivex.rxjava3.core.Flowable;
 import io.vertx.core.Vertx;
-import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.Json;
@@ -59,7 +58,6 @@ class ControllerTargetChannelsMetricEndpointTest extends AbstractMetricEndpointT
     void should_return_500_on_error(Vertx vertx, VertxTestContext context) {
         when(exchangeController.channelsMetricsForTarget("error")).thenReturn(Flowable.error(new RuntimeException()));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/error/channels")
             .flatMap(HttpClientRequest::send)
@@ -81,7 +79,6 @@ class ControllerTargetChannelsMetricEndpointTest extends AbstractMetricEndpointT
     void should_return_empty_array_when_no_channels_found(Vertx vertx, VertxTestContext context) {
         when(exchangeController.channelsMetricsForTarget("unknown")).thenReturn(Flowable.empty());
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/unknown/channels")
             .flatMap(HttpClientRequest::send)
@@ -102,7 +99,6 @@ class ControllerTargetChannelsMetricEndpointTest extends AbstractMetricEndpointT
         ChannelMetric channelMetric = ChannelMetric.builder().id("id").targetId("target").active(true).primary(true).build();
         when(exchangeController.channelsMetricsForTarget(channelMetric.targetId())).thenReturn(Flowable.just(channelMetric));
 
-        HttpClient httpClient = vertx.createHttpClient();
         httpClient
             .request(HttpMethod.GET, serverPort, "localhost", "/exchange/targets/%s/channels".formatted(channelMetric.targetId()))
             .flatMap(HttpClientRequest::send)

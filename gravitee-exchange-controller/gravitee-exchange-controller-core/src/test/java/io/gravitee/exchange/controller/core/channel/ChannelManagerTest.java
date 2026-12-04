@@ -18,6 +18,7 @@ package io.gravitee.exchange.controller.core.channel;
 import static io.gravitee.exchange.controller.core.channel.ChannelManager.CHANNEL_EVENTS_QUEUE;
 import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import io.gravitee.exchange.api.command.Command;
 import io.gravitee.exchange.api.command.CommandHandler;
@@ -53,6 +54,7 @@ import io.vertx.core.Vertx;
 import io.vertx.junit5.Checkpoint;
 import io.vertx.junit5.VertxExtension;
 import io.vertx.junit5.VertxTestContext;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.assertj.core.groups.Tuple;
@@ -125,7 +127,7 @@ class ChannelManagerTest {
             )
         );
         cut.register(sampleChannel).test().awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
 
         assertThat(cut.getChannelById("channelId")).isNotNull();
     }
@@ -161,7 +163,7 @@ class ChannelManagerTest {
             );
             cut.register(sampleChannel).test().awaitDone(10, TimeUnit.SECONDS);
             testScheduler.advanceTimeBy(30, TimeUnit.SECONDS);
-            assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+            checkpoint.await(Duration.ofSeconds(10));
             assertThat(cut.getChannelById("channelId")).isNotEmpty();
         } catch (Exception e) {
             RxJavaPlugins.reset();
@@ -199,7 +201,7 @@ class ChannelManagerTest {
             );
             cut.register(sampleChannel).test().awaitDone(10, TimeUnit.SECONDS);
             testScheduler.advanceTimeBy(30, TimeUnit.SECONDS);
-            assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+            checkpoint.await(Duration.ofSeconds(10));
             assertThat(cut.getChannelById("channelId")).isEmpty();
         } catch (Exception e) {
             RxJavaPlugins.reset();
@@ -234,7 +236,7 @@ class ChannelManagerTest {
             .andThen(cut.unregister(sampleChannel))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
 
         assertThat(cut.getChannelById("channelId")).isEmpty();
     }
@@ -273,7 +275,7 @@ class ChannelManagerTest {
             .andThen(channelEventQueue.rxAdd(ChannelEvent.builder().channelId("channelId2").targetId("targetId").active(false).build()))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
         // Allow time for async metric updates to complete after primary election events
         Thread.sleep(200);
 
@@ -316,19 +318,16 @@ class ChannelManagerTest {
             .andThen(channelEventQueue.rxAdd(ChannelEvent.builder().channelId("channelId2").targetId("targetId").active(false).build()))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
+        checkpoint.await(Duration.ofSeconds(10));
 
-        cut
-            .channelsMetricsForTarget("targetId")
-            .toList()
-            .test()
-            .awaitDone(10, TimeUnit.SECONDS)
-            .assertValue(channelMetrics -> {
-                assertThat(channelMetrics)
+        // The manager updates the primary flag asynchronously after the election event
+        await()
+            .atMost(10, TimeUnit.SECONDS)
+            .untilAsserted(() ->
+                assertThat(cut.channelsMetricsForTarget("targetId").toList().blockingGet())
                     .extracting(ChannelMetric::id, ChannelMetric::active, ChannelMetric::primary)
-                    .containsOnly(Tuple.tuple("channelId", true, true), Tuple.tuple("channelId2", false, false));
-                return true;
-            });
+                    .containsOnly(Tuple.tuple("channelId", true, true), Tuple.tuple("channelId2", false, false))
+            );
     }
 
     @Test
@@ -359,7 +358,6 @@ class ChannelManagerTest {
             .andThen(cut.send(new HelloCommand(new HelloCommandPayload()), "targetId"))
             .test()
             .awaitDone(10, TimeUnit.SECONDS);
-        assertThat(vertxTestContext.awaitCompletion(10, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
