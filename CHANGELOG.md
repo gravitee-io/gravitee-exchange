@@ -1,3 +1,17 @@
+# [4.0.0-alpha.1](https://github.com/gravitee-io/gravitee-exchange/compare/3.1.0...4.0.0-alpha.1) (2026-12-11)
+
+
+### Features
+
+* **deps:** upgrade gravitee-bom and gravitee-node to 10.0.0 ([21b1397](https://github.com/gravitee-io/gravitee-exchange/commit/21b13973aaa1b229cfb16589c39dee7f847294c6))
+
+
+### BREAKING CHANGES
+
+* **deps:** gravitee-bom 10 brings Vert.x 5.2, Spring 7.1 and Spring Security 7.2.
+
+https://gravitee.atlassian.net/browse/APIM-15551
+
 # [3.1.0](https://github.com/gravitee-io/gravitee-exchange/compare/3.0.1...3.1.0) (2026-11-03)
 
 
