@@ -34,7 +34,7 @@
     <packaging>pom</packaging>
 
     <properties>
-        <gravitee-bom.version>9.0.12</gravitee-bom.version>
+        <gravitee-bom.version>9.0.13</gravitee-bom.version>
         <gravitee-common.version>5.3.2</gravitee-common.version>
         <gravitee-node.version>9.0.0</gravitee-node.version>
 
